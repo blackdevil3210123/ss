@@ -5,6 +5,7 @@ from copy import deepcopy
 from collections import defaultdict
 
 import aiohttp
+from aiohttp import web
 from aiohttp import web as aiohttp_web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.types import (
@@ -114,12 +115,12 @@ SUPER_ADMIN_LINK = "https://t.me/Black_devil_tooll_owner_bot"
 SUPER_ADMINS = [MAIN_OWNER]
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-LOG_CHANNEL_ID = int(os.getenv("LOG_CHANNEL_ID", "-1004469810207"))
+LOG_CHANNEL_ID = int(os.getenv("LOG_CHANNEL_ID", "-5315634523"))
 
 if not BOT_TOKEN:
     raise ValueError("❌ BOT_TOKEN environment variable required hai!")
 
-_DATA_FILE = os.getenv("DATA_FILE", "blast_data.json")
+_DATA_FILE = os.getenv("DATA_FILE", "db.json")
 _VERSION = "v3.9-PREMIUM"
 _PROGRESS_UPDATE_INTERVAL = 0.5
 _SEND_DELAY = 0.3
@@ -1595,19 +1596,39 @@ async def owner_protected_del(cq: CallbackQuery, state: FSMContext):
 # Original file se copy karke yahan paste karo. Phir main.py complete ho jayega.
 # ============================================================
 
+# ========== HEALTH CHECK SERVER + MAIN ==========
 async def main():
     bot = Bot(token=BOT_TOKEN)
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(R)
+
+    # ===== HEALTH CHECK SERVER (Skyhost ke liye) =====
+    async def health_check(request):
+        return web.Response(text="OK", status=200)
+
+    app = web.Application()
+    app.router.add_get("/", health_check)
+    app.router.add_get("/health", health_check)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", 8000)
+    await site.start()
+    log.info("✅ Health check server started on port 8000")
+
+    # ===== Background tasks =====
     asyncio.create_task(background_firebase_scanner(bot))
     asyncio.create_task(background_backup_sender(bot))
+
     log.info(f"🚀 SMS Blast Bot {_VERSION} starting...")
     log.info(f"👑 Main Owner: {MAIN_OWNER}")
     log.info(f"📢 Log Channel: {LOG_CHANNEL_ID}")
     log.info(f"💾 Data File: {_DATA_FILE}")
+
     try:
         await dp.start_polling(bot)
     finally:
+        await runner.cleanup()
         await bot.session.close()
 
 if __name__ == "__main__":
