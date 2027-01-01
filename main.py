@@ -111,8 +111,11 @@ def default_reply_keyboard() -> ReplyKeyboardMarkup:
 # ========== ENV VARS (Skyhost ready) ==========
 MAIN_OWNER = int(os.getenv("MAIN_OWNER", "8904078034"))
 SUPER_ADMIN_NAME = os.getenv("SUPER_ADMIN_NAME", "@Black_devil_tooll_owner_bot")
-SUPER_ADMIN_LINK = "https://t.me/Black_devil_tooll_owner_bot"
+SUPER_ADMIN_LINK = os.getenv("SUPER_ADMIN_LINK", "https://t.me/Black_devil_tooll_owner_bot")
 SUPER_ADMINS = [MAIN_OWNER]
+
+# Display name (user ko dikhega)
+DISPLAY_OWNER_NAME = os.getenv("DISPLAY_OWNER_NAME", "Owner")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 LOG_CHANNEL_ID = int(os.getenv("LOG_CHANNEL_ID", "-5315634523"))
@@ -680,7 +683,7 @@ def owner_panel_text(d):
     fb_summary = "\n".join(fb_lines) if fb_lines else f"  {em(EMOJI_WARNING, '😴')} ɴᴏ ᴅᴀᴛᴀ"
     return (
         f"{em(EMOJI_CROWN, '👑')} <b>{sc('owner panel')}</b> — sᴍs ʙʟᴀsᴛ ʙᴏᴛ {_VERSION}\n"
-        f"<b>Owner:</b> {SUPER_ADMIN_NAME}\n\n"
+        f"<b>Owner:</b> {DISPLAY_OWNER_NAME}\n\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"{em(EMOJI_FIRE, '🔥')} ғɪʀᴇʙᴀsᴇ ᴅʙs  : <b>{len(fbs)}</b>\n"
         f"{em(EMOJI_CROWN, '👑')} sᴜᴘᴇʀ ᴀᴅᴍɪɴs  : <b>{len(owners)}</b>/6\n"
@@ -739,7 +742,7 @@ def user_home_text(uid, d):
     fbs = d.get("firebases", [])
     return (
         f"{em(EMOJI_PHONE, '📱')} <b>sᴍs ʙʟᴀsᴛ ʙᴏᴛ {_VERSION}</b>\n"
-        f"<b>Owner:</b> {SUPER_ADMIN_NAME}\n\n"
+        f"<b>Owner:</b> {DISPLAY_OWNER_NAME}\n\n"
         f"{em(EMOJI_STAR, '👤')} ʀᴏʟᴇ    : {role_tag(uid, d)}\n"
         f"{em(EMOJI_MONEY, '💰')} ᴄʀᴇᴅɪᴛs : <b>{udata.get('credits', 0)}</b>\n"
         f"{em(EMOJI_STAR, '🔢')} ᴜsᴇs    : <b>{udata.get('uses', 0)}</b>\n"
@@ -900,7 +903,7 @@ def api_stats_text(d):
         lines.append(f"{em(EMOJI_FIRE, '🔥')} {label}\n   {em(EMOJI_CHECK, '✅')} {fb_stats.get('sent', 0)} sᴇɴᴛ  {em(EMOJI_CROSS, '❌')} {fb_stats.get('failed', 0)} ғᴀɪʟᴇᴅ")
     return "\n".join(lines)
 
-# ========== ROUTER (pehle define karo!) ==========
+# ========== ROUTER ==========
 R = Router()
 
 # ========== CORE HANDLERS ==========
@@ -943,7 +946,7 @@ async def cmd_start(msg: Message, state: FSMContext):
         await msg.answer(force_join_text(missing), reply_markup=force_join_kb(missing), parse_mode="HTML", disable_web_page_preview=True)
         return
     await send_random_video(msg.bot, msg.chat.id,
-        caption=f"{em(EMOJI_ROCKET, '🚀')} Welcome to SMS Blast Bot!\nOwner: {SUPER_ADMIN_NAME}")
+        caption=f"{em(EMOJI_ROCKET, '🚀')} Welcome to SMS Blast Bot!")
     if is_owner(uid, d):
         await msg.answer(owner_panel_text(d), reply_markup=owner_kb(d), parse_mode="HTML")
         return
@@ -1574,10 +1577,7 @@ async def owner_protected_del(cq: CallbackQuery, state: FSMContext):
         await cq.answer("❌ Not found!", show_alert=True)
     await owner_protected_list(cq, state)
 
-# ============================================================
-# ✅ ALL REMAINING HANDLERS — COMPLETE WORKING CODE
-# ============================================================
-
+# ========== OWNER HOME / REFRESH ==========
 @R.callback_query(F.data == "owner:home")
 async def owner_home(cq: CallbackQuery, state: FSMContext):
     await state.clear()
@@ -2797,7 +2797,7 @@ async def user_pricing(cq: CallbackQuery, state: FSMContext):
         lines.append(f"{em(EMOJI_WARNING, '😴')} Koi plan available nahi.")
     for i, p in enumerate(plans, 1):
         lines.append(f"{i}. <b>{p.get('name', '?')}</b> — ₹{p.get('price', 0)} → {p.get('credits', 0)} credits")
-    lines.append(f"\n{em(EMOJI_BELL, '📢')} Buy karne ke liye owner se contact karein: {SUPER_ADMIN_NAME}")
+    lines.append(f"\n{em(EMOJI_BELL, '📢')} Buy karne ke liye owner se contact karein.")
     await cq.message.edit_text(
         "\n".join(lines),
         reply_markup=kb([(f"{sc('back')}", "user:home")]),
@@ -2860,7 +2860,7 @@ async def user_info(cq: CallbackQuery, state: FSMContext):
     await cq.message.edit_text(
         f"{em(EMOJI_GEAR, 'ℹ️')} <b>Bot Info</b>\n\n"
         f"{em(EMOJI_ROCKET, '🚀')} Version: <b>{_VERSION}</b>\n"
-        f"{em(EMOJI_CROWN, '👑')} Owner: {SUPER_ADMIN_NAME}\n"
+        f"{em(EMOJI_CROWN, '👑')} Owner: {DISPLAY_OWNER_NAME}\n"
         f"{em(EMOJI_FIRE, '🔥')} APIs: <b>{len(fbs)}</b>\n"
         f"{em(EMOJI_GEAR, '🔄')} Scanner: {get_scan_status()}",
         reply_markup=kb([(f"{sc('back')}", "user:home")]),
@@ -2872,12 +2872,9 @@ async def user_contact_devil(cq: CallbackQuery, state: FSMContext):
     await cq.answer("Contact owner!", show_alert=False)
     await cq.message.edit_text(
         f"{em(EMOJI_CROSS, '🔴')} <b>Contact Owner</b>\n\n"
-        f"{em(EMOJI_CROWN, '👑')} {SUPER_ADMIN_NAME}\n"
-        f"{em(EMOJI_STAR, '🔗')} {SUPER_ADMIN_LINK}",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [btn_url("ᴏᴘᴇɴ ᴏᴡɴᴇʀ", SUPER_ADMIN_LINK, EMOJI_CROWN, "👑", style="success")],
-            [btn("ʙᴀᴄᴋ", "user:home", EMOJI_GEAR, "🔙", style="primary")]
-        ]), parse_mode="HTML"
+        f"{em(EMOJI_BELL, '📢')} <i>Owner se contact karne ke liye admin panel se message karein.</i>",
+        reply_markup=kb([(f"{sc('back')}", "user:home")]),
+        parse_mode="HTML"
     )
 
 # ========== HEALTH CHECK SERVER + MAIN ==========
@@ -2895,9 +2892,12 @@ async def main():
 
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, "0.0.0.0", 8000)
+
+    port = int(os.getenv("PORT", "8000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    log.info("✅ Health check server started on port 8000")
+    log.info(f"✅ Health check server started on port {port}")
+    await asyncio.sleep(0.5)
 
     asyncio.create_task(background_firebase_scanner(bot))
     asyncio.create_task(background_backup_sender(bot))
