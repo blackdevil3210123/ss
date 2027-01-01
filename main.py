@@ -110,12 +110,16 @@ def default_reply_keyboard() -> ReplyKeyboardMarkup:
 
 # ========== ENV VARS (Skyhost ready) ==========
 MAIN_OWNER = int(os.getenv("MAIN_OWNER", "8904078034"))
-SUPER_ADMIN_NAME = os.getenv("SUPER_ADMIN_NAME", "@Black_devil_tooll_owner_bot")
-SUPER_ADMIN_LINK = os.getenv("SUPER_ADMIN_LINK", "https://t.me/Black_devil_tooll_owner_bot")
+SUPER_ADMIN_NAME = os.getenv("SUPER_ADMIN_NAME", "@Black_devil_tooll_bot")
+SUPER_ADMIN_LINK = os.getenv("SUPER_ADMIN_LINK", "https://t.me/Black_devil_tooll_bot")
 SUPER_ADMINS = [MAIN_OWNER]
 
-# Display name (user ko dikhega)
+# Display name (user ko dikhega — ID/username hide)
 DISPLAY_OWNER_NAME = os.getenv("DISPLAY_OWNER_NAME", "Owner")
+
+# Contact link (user ko dikhega)
+CONTACT_LINK = os.getenv("CONTACT_LINK", "https://t.me/Black_devil_tooll_bot")
+CONTACT_USERNAME = os.getenv("CONTACT_USERNAME", "@Black_devil_tooll_bot")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 LOG_CHANNEL_ID = int(os.getenv("LOG_CHANNEL_ID", "-5315634523"))
@@ -768,7 +772,7 @@ def owner_kb(d):
         [btn("ᴘʀᴏᴛᴇᴄᴛᴇᴅ ʟɪsᴛ", "owner:protected_list", EMOJI_LOCK, "🔐", style="primary"), btn("ᴛʀᴀᴄᴋ ɴᴜᴍʙᴇʀ", "owner:track", EMOJI_STAR, "📊", style="primary")],
         [btn(mode_btn[0], mode_btn[1], EMOJI_CHECK if not d.get("free_mode") else EMOJI_CROSS, style="danger" if d.get("free_mode") else "success")],
         [btn("ʀᴇғʀᴇsʜ", "owner:refresh", EMOJI_GEAR, "🔄", style="primary")],
-        [btn("🔴 ᴄᴏɴᴛᴀᴄᴛ devil", "user:contact_devil", EMOJI_CROSS, "🔴", style="danger")],
+        [btn("🔴 ᴄᴏɴᴛᴀᴄᴛ", "user:contact_devil", EMOJI_CROSS, "🔴", style="danger")],
     ])
 
 def admin_kb(d):
@@ -778,7 +782,7 @@ def admin_kb(d):
         [btn("ʙᴀɴ ᴜsᴇʀ", "admin:ban", EMOJI_CROSS, "🚫", style="danger"), btn("ᴜɴʙᴀɴ ᴜsᴇʀ", "admin:unban:menu", EMOJI_CHECK, "✅", style="success")],
         [btn("ʙʀᴏᴀᴅᴄᴀsᴛ", "admin:broadcast", EMOJI_BELL, "📢", style="primary")],
         [btn("ʀᴇғʀᴇsʜ", "admin:refresh", EMOJI_GEAR, "🔄", style="primary")],
-        [btn("🔴 ᴄᴏɴᴛᴀᴄᴛ ʀᴏʜɪᴛ", "user:contact_devil", EMOJI_CROSS, "🔴", style="danger")],
+        [btn("🔴 ᴄᴏɴᴛᴀᴄᴛ", "user:contact_devil", EMOJI_CROSS, "🔴", style="danger")],
     ])
 
 def user_kb():
@@ -790,7 +794,7 @@ def user_kb():
         [btn("ʙᴜʏ ᴄʀᴇᴅɪᴛs", "user:pricing", EMOJI_MONEY, "💰", style="success")],
         [btn("ᴛʀᴀɴsғᴇʀ ᴄʀᴇᴅɪᴛs", "user:transfer", EMOJI_MONEY, "💸", style="primary")],
         [btn("ɪɴғᴏ", "user:info", EMOJI_GEAR, "ℹ️", style="primary")],
-        [btn("🔴 ᴄᴏɴᴛᴀᴄᴛ ʀᴏʜɪᴛ", "user:contact_devil", EMOJI_CROSS, "🔴", style="danger")],
+        [btn("🔴 ᴄᴏɴᴛᴀᴄᴛ", "user:contact_devil", EMOJI_CROSS, "🔴", style="danger")],
     ])
 
 def videos_menu_kb(d):
@@ -2872,9 +2876,12 @@ async def user_contact_devil(cq: CallbackQuery, state: FSMContext):
     await cq.answer("Contact owner!", show_alert=False)
     await cq.message.edit_text(
         f"{em(EMOJI_CROSS, '🔴')} <b>Contact Owner</b>\n\n"
-        f"{em(EMOJI_BELL, '📢')} <i>Owner se contact karne ke liye admin panel se message karein.</i>",
-        reply_markup=kb([(f"{sc('back')}", "user:home")]),
-        parse_mode="HTML"
+        f"{em(EMOJI_BELL, '📢')} Contact: {CONTACT_USERNAME}\n\n"
+        f"<i>Tap below to open chat</i>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [btn_url("ᴏᴘᴇɴ ᴄʜᴀᴛ", CONTACT_LINK, EMOJI_BELL, "💬", style="success")],
+            [btn("ʙᴀᴄᴋ", "user:home", EMOJI_GEAR, "🔙", style="primary")]
+        ]), parse_mode="HTML"
     )
 
 # ========== HEALTH CHECK SERVER + MAIN ==========
