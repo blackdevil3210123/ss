@@ -110,16 +110,16 @@ def default_reply_keyboard() -> ReplyKeyboardMarkup:
 
 # ========== ENV VARS (Skyhost ready) ==========
 MAIN_OWNER = int(os.getenv("MAIN_OWNER", "8904078034"))
-SUPER_ADMIN_NAME = os.getenv("SUPER_ADMIN_NAME", "@Black_devil_tooll_bot")
-SUPER_ADMIN_LINK = os.getenv("SUPER_ADMIN_LINK", "https://t.me/Black_devil_tooll_bot")
+SUPER_ADMIN_NAME = os.getenv("SUPER_ADMIN_NAME", "@Black_devil_tooll_owner_bot")
+SUPER_ADMIN_LINK = os.getenv("SUPER_ADMIN_LINK", "https://t.me/Black_devil_tooll_owner_bot")
 SUPER_ADMINS = [MAIN_OWNER]
 
 # Display name (user ko dikhega — ID/username hide)
 DISPLAY_OWNER_NAME = os.getenv("DISPLAY_OWNER_NAME", "Owner")
 
 # Contact link (user ko dikhega)
-CONTACT_LINK = os.getenv("CONTACT_LINK", "https://t.me/Black_devil_tooll_bot")
-CONTACT_USERNAME = os.getenv("CONTACT_USERNAME", "@Black_devil_tooll_bot")
+CONTACT_LINK = os.getenv("CONTACT_LINK", "https://t.me/Black_devil_tooll_owner_bot")
+CONTACT_USERNAME = os.getenv("CONTACT_USERNAME", "@Black_devil_tooll_owner_bot")
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 LOG_CHANNEL_ID = int(os.getenv("LOG_CHANNEL_ID", "-5315634523"))
